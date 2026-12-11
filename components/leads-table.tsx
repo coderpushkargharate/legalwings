@@ -1531,6 +1531,9 @@ export const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({ isOpen, 
   const [assignToEmployee, setAssignToEmployee] = useState(false);
   const [loadingEmployees, setLoadingEmployees] = useState(false);
   const [forwardReason, setForwardReason] = useState('');
+  // Compulsory system choice. 1.9 = Calling + Backend employees selectable;
+  // 2.0 = only Backend side, Calling Team is frozen.
+  const [system, setSystem] = useState<'' | '1.9' | '2.0'>('');
   const prevTeamRef = useRef<string>('');
   const reasonOptions = [
     { value: '', label: '-- Select Reason --' },
@@ -1590,7 +1593,22 @@ export const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({ isOpen, 
     fetchEmployees();
   }, [selectedTeam, isOpen, apiFetch]);
 
-  useEffect(() => { if (!isOpen) prevTeamRef.current = ''; }, [isOpen]);
+  useEffect(() => { if (!isOpen) { prevTeamRef.current = ''; setSystem(''); } }, [isOpen]);
+
+  const isTeamFrozen = (key: string) => system === '2.0' && key === 'CALLING';
+
+  const handleSystemChange = (value: '' | '1.9' | '2.0') => {
+    setSystem(value);
+    // 2.0: Calling Team is frozen, so move the selection off it (prefer Backend).
+    if (value === '2.0' && selectedTeam === 'CALLING') {
+      const next = teams.find(t => t.key === 'BACKEND') || teams.find(t => t.key !== 'CALLING');
+      if (next) {
+        setSelectedTeam(next.key as any);
+        setAssignToEmployee(false);
+        setSelectedEmployee(null);
+      }
+    }
+  };
 
   const handleSend = () => {
     const employeeId = assignToEmployee ? selectedEmployee : null;
@@ -1604,11 +1622,12 @@ export const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({ isOpen, 
         <p className="text-sm font-medium text-slate-700 mb-3">Select Team:</p>
         <div className="grid gap-2 mb-4">
           {teams.map((t) => (
-            <button key={t.key} onClick={() => { setSelectedTeam(t.key as any); setAssignToEmployee(false); setSelectedEmployee(null); setForwardReason(''); }} className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-all ${selectedTeam === t.key ? t.color + ' border-opacity-100 shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-              <span className="text-xl">{t.icon}</span><span className="font-medium">{t.label}</span>{selectedTeam === t.key && <div className="ml-auto w-2 h-2 rounded-full bg-current" />}
+            <button key={t.key} disabled={isTeamFrozen(t.key)} onClick={() => { if (isTeamFrozen(t.key)) return; setSelectedTeam(t.key as any); setAssignToEmployee(false); setSelectedEmployee(null); setForwardReason(''); }} className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${selectedTeam === t.key ? t.color + ' border-opacity-100 shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
+              <span className="text-xl">{t.icon}</span><span className="font-medium">{t.label}</span>{isTeamFrozen(t.key) && <span className="ml-auto text-xs font-medium text-slate-500">🔒 Frozen (2.0)</span>}{selectedTeam === t.key && <div className="ml-auto w-2 h-2 rounded-full bg-current" />}
             </button>
           ))}
         </div>
+        <div className="mb-4"><label className="block text-sm font-medium text-slate-600 mb-2">System *</label><select value={system} onChange={(e) => handleSystemChange(e.target.value as '' | '1.9' | '2.0')} className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" required><option value="">-- Select System --</option><option value="1.9">1.9</option><option value="2.0">2.0</option></select></div>
         <div className="mb-4"><label className="block text-sm font-medium text-slate-600 mb-2">Forward Reason *</label><select value={forwardReason} onChange={(e) => setForwardReason(e.target.value)} className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all" required>{reasonOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</select></div>
         <div className="flex items-center gap-2 mb-3 p-3 bg-slate-50 rounded-lg"><input type="checkbox" id="assignEmployee" checked={assignToEmployee} onChange={(e) => { setAssignToEmployee(e.target.checked); setSelectedEmployee(null); }} className="w-4 h-4 text-amber-500 rounded border-slate-300 focus:ring-amber-500" /><label htmlFor="assignEmployee" className="text-sm font-medium text-slate-700 flex items-center gap-2"><User className="w-4 h-4" /> Assign to specific employee</label></div>
         {assignToEmployee && (
@@ -1616,7 +1635,7 @@ export const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({ isOpen, 
         )}
         <div className="flex gap-3 justify-end pt-4 border-t border-slate-100">
           <button onClick={onClose} className="px-5 py-2 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition-colors">Cancel</button>
-          <button onClick={handleSend} disabled={(assignToEmployee && !selectedEmployee) || !forwardReason} className="px-5 py-2 bg-amber-500 text-white rounded-lg font-medium hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><Send className="w-4 h-4" />{assignToEmployee && selectedEmployee ? 'Assign to Employee' : assignToEmployee ? 'Select Employee' : `Forward to ${selectedTeam} Team`}</button>
+          <button onClick={handleSend} disabled={(assignToEmployee && !selectedEmployee) || !forwardReason || !system || isTeamFrozen(selectedTeam)} className="px-5 py-2 bg-amber-500 text-white rounded-lg font-medium hover:bg-amber-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><Send className="w-4 h-4" />{assignToEmployee && selectedEmployee ? 'Assign to Employee' : assignToEmployee ? 'Select Employee' : `Forward to ${selectedTeam} Team`}</button>
         </div>
       </div>
     </BaseModal>
