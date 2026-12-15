@@ -1185,7 +1185,7 @@ function LeadFormContent() {
                     <label className="block text-sm font-medium text-slate-700 mb-1">Back Office Status</label>
                     <select value={agreement.backOfficeStatus} onChange={(e) => updateAgreement('backOfficeStatus', e.target.value)} disabled={!isEditable} className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-[#00843d] focus:ring-opacity-30 disabled:bg-slate-50 transition-all cursor-pointer" id="agreement-backOfficeStatus">
                       <option value="">Select Back Office Status</option>
-                      {['Govt. Approval pending','Govt. Quiery','Govt. Copy send clint','Govt. Other issue','Challan Pending','DHC Pending','ReShadule visit','Payment Pending','POA Pending','PVR Pending','Cummision Sending','Document Pending','Draft Confirmation Pending','Other State Bio. Pending','NRI Bio Pending','Photo Pending','Other Problme'].map(s => <option key={s} value={s}>{s}</option>)}
+                      {['Govt. Approval pending','Govt. Quiery','Govt. Copy send clint','Govt. Other issue','Challan Pending','DHC Pending','ReShadule visit','Payment Pending','POA Pending','PVR Pending','Cummision Sending','Document Pending','Draft Confirmation Pending','Other State Bio. Pending','NRI Bio Pending','Photo Pending','Owner Biomatric Pending','Tenant Biomatric Pending','Challan and DHC Complete','Other Problme'].map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
                 )}

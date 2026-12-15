@@ -993,7 +993,7 @@ const EditLeadModal: React.FC<EditLeadModalProps> = ({ isOpen, lead, onClose, on
                   <label className={labelClass}>Back Office Status</label>
                   <select value={formData.agreement?.backOfficeStatus || ''} onChange={(e) => handleInputChange('agreement', 'backOfficeStatus', e.target.value)} className={inputClass}>
                     <option value="">Select Status</option>
-                    {['Govt. Approval pending', 'Govt. Quiery', 'Govt. Copy send clint', 'Govt. Other issue', 'Challan Pending', 'DHC Pending', 'ReShadule visit', 'Payment Pending', 'POA Pending', 'PVR Pending', 'Cummision Sending', 'Document Pending', 'Draft Confirmation Pending', 'Other State Bio. Pending', 'NRI Bio Pending', 'Photo Pending', 'Other Problme'].map(s => <option key={s} value={s}>{s}</option>)}
+                    {['Govt. Approval pending', 'Govt. Quiery', 'Govt. Copy send clint', 'Govt. Other issue', 'Challan Pending', 'DHC Pending', 'ReShadule visit', 'Payment Pending', 'POA Pending', 'PVR Pending', 'Cummision Sending', 'Document Pending', 'Draft Confirmation Pending', 'Other State Bio. Pending', 'NRI Bio Pending', 'Photo Pending', 'Owner Biomatric Pending', 'Tenant Biomatric Pending', 'Challan and DHC Complete', 'Other Problme'].map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                 </div>
                 )}
